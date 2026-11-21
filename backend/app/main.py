@@ -1,4 +1,4 @@
-import os
+﻿import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,6 +33,7 @@ ALLOWED_ORIGINS = [o.strip() for o in _origins_env.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"^https://[a-z0-9-]+-kamta-135s-projects\.vercel\.app$",
     allow_methods=["*"],
     allow_headers=["*"],
 )
