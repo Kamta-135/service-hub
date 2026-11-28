@@ -28,6 +28,7 @@ class User(Base):
     phone = Column(String, nullable=False, unique=True, index=True)
     name = Column(String, nullable=True)
     role = Column(SAEnum(Role), nullable=False, default=Role.CUSTOMER)
+    location_text = Column(String, nullable=True)  # e.g. "Bhelma, Anuppur, MP" — set manually, no maps needed
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     provider_profile = relationship("ProviderProfile", uselist=False, backref="user")
@@ -211,6 +212,65 @@ class Quote(Base):
 
     status = Column(SAEnum(QuoteStatus), nullable=False, default=QuoteStatus.PENDING, index=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class WarrantyClaimStatus(str, enum.Enum):
+    OPEN = "open"
+    UNDER_REVIEW = "under_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    RESOLVED = "resolved"
+
+
+class JobCard(Base):
+    """
+    Digital proof-of-work, filled in by the provider once a job is
+    COMPLETED. No photo fields yet — this app has no file-storage
+    integration wired up, and a "before/after photos" field with nothing
+    behind it would be exactly the fake functionality the brief warns
+    against. Add photos once Supabase Storage (or similar) is connected.
+    """
+    __tablename__ = "job_cards"
+
+    id = Column(String, primary_key=True, default=new_id)
+    request_id = Column(String, ForeignKey("service_requests.id"), nullable=False, unique=True, index=True)
+    provider_id = Column(String, nullable=False, index=True)
+    customer_id = Column(String, nullable=False, index=True)
+
+    work_performed = Column(Text, nullable=False)
+    materials_used = Column(Text, nullable=True)
+    final_amount = Column(Float, nullable=True)
+
+    warranty_days = Column(Integer, nullable=True)
+    warranty_terms = Column(Text, nullable=True)
+
+    customer_confirmed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    @property
+    def warranty_active(self) -> bool:
+        if not self.warranty_days:
+            return False
+        from datetime import timedelta
+        expires = self.created_at + timedelta(days=self.warranty_days)
+        now = utcnow()
+        expires = expires if expires.tzinfo else expires.replace(tzinfo=timezone.utc)
+        return now <= expires
+
+
+class WarrantyClaim(Base):
+    __tablename__ = "warranty_claims"
+
+    id = Column(String, primary_key=True, default=new_id)
+    job_card_id = Column(String, ForeignKey("job_cards.id"), nullable=False, index=True)
+    customer_id = Column(String, nullable=False, index=True)
+
+    description = Column(Text, nullable=False)
+    status = Column(SAEnum(WarrantyClaimStatus), nullable=False, default=WarrantyClaimStatus.OPEN, index=True)
+    admin_note = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class Notification(Base):

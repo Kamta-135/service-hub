@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User, Role, ProviderProfile
-from app.schemas import OtpRequestIn, OtpVerifyIn, RefreshIn, TokenOut, UserOut
+from app.schemas import OtpRequestIn, OtpVerifyIn, RefreshIn, TokenOut, UserOut, UserLocationUpdate
 from app.services import auth_service
 from app.security import create_access_token, create_refresh_token, decode_token, get_current_user
 
@@ -80,4 +80,15 @@ async def refresh_token(payload: RefreshIn, db: Session = Depends(get_db)):
 
 @router.get("/me", response_model=UserOut)
 async def read_current_user(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.patch("/me/location", response_model=UserOut)
+async def update_my_location(
+    payload: UserLocationUpdate, db: Session = Depends(get_db), user: User = Depends(get_current_user),
+):
+    """Manual, OLX-style location — no maps required. Any logged-in user can set it."""
+    user.location_text = payload.location_text
+    db.commit()
+    db.refresh(user)
     return user

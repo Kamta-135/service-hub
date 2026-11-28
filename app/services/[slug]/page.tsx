@@ -36,9 +36,9 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
 
         <div className="mt-8 space-y-3">
           {sampleProviders.map((p) => (
-            <div key={p.name} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm sm:p-5">
+            <div key={p.name} className="rounded-2xl bg-white p-4 shadow-soft sm:p-5">
               <div className="flex items-start gap-4">
-                <div className="h-14 w-14 shrink-0 rounded-full bg-gradient-to-br from-brand/30 to-brand-light/20" />
+                <div className="h-14 w-14 shrink-0 rounded-squircle bg-gradient-to-br from-brand/30 to-brand-light/20" />
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-display text-base text-ink">{p.name}</p>
@@ -50,8 +50,8 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
                       {p.status === "available" ? "Available now" : "Busy"}
                     </span>
                   </div>
-                  <p className="text-sm text-black/50">{name} · {p.years} yrs experience</p>
-                  <p className="mt-1 text-xs text-black/40">
+                  <p className="text-sm tabular-nums text-black/50">{name} · {p.years} yrs experience</p>
+                  <p className="mt-1 text-xs tabular-nums text-black/40">
                     ⭐ {p.rating} ({p.reviews} reviews) · 📍 {p.dist} away
                   </p>
                 </div>
@@ -59,13 +59,13 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <Link
                   href="/login"
-                  className="flex h-11 items-center justify-center rounded-xl border-2 border-brand text-sm font-semibold text-brand hover:bg-brand hover:text-white"
+                  className="flex h-11 items-center justify-center rounded-xl border-2 border-brand text-sm font-semibold text-brand transition-transform duration-150 ease-smooth hover:bg-brand hover:text-white active:scale-95"
                 >
                   Call Now
                 </Link>
                 <Link
                   href={`/requests/new?service=${encodeURIComponent(name)}`}
-                  className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white hover:bg-brand-dark"
+                  className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white transition-transform duration-150 ease-smooth hover:bg-brand-dark active:scale-95"
                 >
                   Request Service
                 </Link>

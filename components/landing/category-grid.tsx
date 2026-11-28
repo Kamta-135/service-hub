@@ -49,10 +49,10 @@ export function CategoryGrid() {
           <a
             key={cat.name}
             href={`/services/${cat.slug}`}
-            className="group relative flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/10 sm:p-5"
+            className="group relative flex flex-col gap-3 rounded-2xl border border-transparent bg-white p-4 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-soft-lg sm:p-5"
             style={{ animationDelay: `${i * 40}ms` }}
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-squircle bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
               <cat.icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
             </div>
             <div>

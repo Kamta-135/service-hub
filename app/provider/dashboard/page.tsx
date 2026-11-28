@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/requestsApi";
 import { ApiError } from "@/lib/api/client";
 import { updateMyProviderProfile } from "@/lib/api/providerApi";
+import { createJobCard } from "@/lib/api/jobCardApi";
 import ChatBox from "@/components/ChatBox";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -74,6 +75,11 @@ export default function ProviderDashboardPage() {
   const [quoteSubmitted, setQuoteSubmitted] = useState<Set<string>>(new Set());
   const [locationStatus, setLocationStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [chatOpenId, setChatOpenId] = useState<string | null>(null);
+  const [jobCardFormId, setJobCardFormId] = useState<string | null>(null);
+  const [jobCardWork, setJobCardWork] = useState("");
+  const [jobCardAmount, setJobCardAmount] = useState("");
+  const [jobCardWarranty, setJobCardWarranty] = useState("");
+  const [jobCardSubmitted, setJobCardSubmitted] = useState<Set<string>>(new Set());
 
   async function handleSetLocation() {
     if (!accessToken || !("geolocation" in navigator)) return;
@@ -161,6 +167,30 @@ export default function ProviderDashboardPage() {
     }
   }
 
+  async function handleCreateJobCard(id: string) {
+    if (!accessToken || !jobCardWork.trim()) {
+      setError("Describe the work performed.");
+      return;
+    }
+    setBusyId(id);
+    try {
+      await createJobCard(accessToken, id, {
+        work_performed: jobCardWork.trim(),
+        final_amount: jobCardAmount ? parseFloat(jobCardAmount) : undefined,
+        warranty_days: jobCardWarranty ? parseInt(jobCardWarranty, 10) : undefined,
+      });
+      setJobCardSubmitted((prev) => new Set(prev).add(id));
+      setJobCardFormId(null);
+      setJobCardWork("");
+      setJobCardAmount("");
+      setJobCardWarranty("");
+    } catch {
+      setError("Couldn't save the job card — try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleReject(id: string) {
     if (!accessToken) return;
     setBusyId(id);
@@ -207,7 +237,7 @@ export default function ProviderDashboardPage() {
       {/* SIDEBAR */}
       <aside className="sticky top-0 z-10 hidden h-screen w-64 shrink-0 flex-col border-r border-black/5 bg-white px-5 py-6 md:flex">
         <div className="flex items-center gap-2 px-1">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-squircle bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white">
             S
           </span>
           <span className="font-display text-lg text-ink">
@@ -275,7 +305,7 @@ export default function ProviderDashboardPage() {
           </div>
           <div className="flex items-center gap-3">
             {accessToken && <NotificationBell accessToken={accessToken} />}
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white ring-2 ring-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-squircle bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white ring-2 ring-white shadow-soft">
               {(user.name?.[0] || "P").toUpperCase()}
             </div>
           </div>
@@ -292,7 +322,7 @@ export default function ProviderDashboardPage() {
           <section>
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base text-ink">New requests</h2>
-              <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand-dark">
+              <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold tabular-nums text-brand-dark">
                 {newRequests.length}
               </span>
             </div>
@@ -306,7 +336,7 @@ export default function ProviderDashboardPage() {
             ) : (
               <div className="mt-3 space-y-3">
                 {newRequests.map((r) => (
-                  <div key={r.id} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+                  <div key={r.id} className="rounded-2xl bg-white p-4 shadow-soft">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-display text-sm text-ink capitalize">{r.service_type}</p>
@@ -325,14 +355,14 @@ export default function ProviderDashboardPage() {
                       <button
                         onClick={() => handleReject(r.id)}
                         disabled={busyId === r.id}
-                        className="h-10 rounded-xl border border-black/10 text-sm font-semibold text-black/60 disabled:opacity-40"
+                        className="min-h-11 rounded-xl border border-black/10 text-sm font-semibold text-black/60 transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-40"
                       >
                         Decline
                       </button>
                       <button
                         onClick={() => handleAccept(r.id)}
                         disabled={busyId === r.id}
-                        className="h-10 rounded-xl bg-gradient-to-r from-brand to-brand-light text-sm font-semibold text-white disabled:opacity-40"
+                        className="min-h-11 rounded-xl bg-gradient-to-r from-brand to-brand-light text-sm font-semibold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-40"
                       >
                         {busyId === r.id ? "..." : "Accept"}
                       </button>
@@ -362,11 +392,11 @@ export default function ProviderDashboardPage() {
                           <button
                             onClick={() => handleSubmitQuote(r.id)}
                             disabled={busyId === r.id}
-                            className="h-8 flex-1 rounded-lg bg-ink text-xs font-bold text-white disabled:opacity-40"
+                            className="min-h-11 flex-1 rounded-lg bg-ink text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-40"
                           >
                             Send quote
                           </button>
-                          <button onClick={() => setQuoteFormId(null)} className="h-8 px-3 text-xs font-semibold text-black/50">
+                          <button onClick={() => setQuoteFormId(null)} className="min-h-11 px-3 text-xs font-semibold text-black/50 transition-transform duration-150 ease-smooth active:scale-95">
                             Cancel
                           </button>
                         </div>
@@ -400,7 +430,7 @@ export default function ProviderDashboardPage() {
                 {myRequests.map((r) => {
                   const next = NEXT_STATUS[r.status];
                   return (
-                    <div key={r.id} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+                    <div key={r.id} className="rounded-2xl bg-white p-4 shadow-soft">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="font-display text-sm text-ink capitalize">{r.service_type}</p>
@@ -416,7 +446,7 @@ export default function ProviderDashboardPage() {
                           <button
                             onClick={() => handleAdvance(r.id, next.next)}
                             disabled={busyId === r.id}
-                            className="h-10 flex-1 rounded-xl bg-gradient-to-r from-brand to-brand-light text-sm font-semibold text-white disabled:opacity-40"
+                            className="min-h-11 flex-1 rounded-xl bg-gradient-to-r from-brand to-brand-light text-sm font-semibold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-40"
                           >
                             {busyId === r.id ? "..." : next.label}
                           </button>
@@ -424,11 +454,61 @@ export default function ProviderDashboardPage() {
                         <button
                           onClick={() => handleCancel(r.id)}
                           disabled={busyId === r.id}
-                          className="h-10 rounded-xl border border-black/10 px-4 text-sm font-semibold text-black/50 disabled:opacity-40"
+                          className="min-h-11 rounded-xl border border-black/10 px-4 text-sm font-semibold text-black/50 transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-40"
                         >
                           Cancel
                         </button>
                       </div>
+                      {r.status === "completed" && (
+                        jobCardSubmitted.has(r.id) ? (
+                          <p className="mt-2 text-center text-xs font-medium text-green-700">✓ Job card submitted</p>
+                        ) : jobCardFormId === r.id ? (
+                          <div className="mt-2 rounded-xl border border-black/10 bg-canvas p-3">
+                            <textarea
+                              value={jobCardWork}
+                              onChange={(e) => setJobCardWork(e.target.value)}
+                              rows={2}
+                              placeholder="What work was performed?"
+                              className="w-full rounded-lg border border-black/10 bg-white p-2 text-sm"
+                            />
+                            <div className="mt-2 flex gap-2">
+                              <input
+                                type="number"
+                                placeholder="Final amount (₹)"
+                                value={jobCardAmount}
+                                onChange={(e) => setJobCardAmount(e.target.value)}
+                                className="h-9 w-1/2 rounded-lg border border-black/10 bg-white px-2 text-sm"
+                              />
+                              <input
+                                type="number"
+                                placeholder="Warranty (days)"
+                                value={jobCardWarranty}
+                                onChange={(e) => setJobCardWarranty(e.target.value)}
+                                className="h-9 w-1/2 rounded-lg border border-black/10 bg-white px-2 text-sm"
+                              />
+                            </div>
+                            <div className="mt-2 flex gap-2">
+                              <button
+                                onClick={() => handleCreateJobCard(r.id)}
+                                disabled={busyId === r.id}
+                                className="min-h-11 flex-1 rounded-lg bg-ink text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-40"
+                              >
+                                Save job card
+                              </button>
+                              <button onClick={() => setJobCardFormId(null)} className="min-h-11 px-3 text-xs font-semibold text-black/50 transition-transform duration-150 ease-smooth active:scale-95">
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setJobCardFormId(r.id)}
+                            className="mt-2 w-full text-center text-xs font-semibold text-ink underline"
+                          >
+                            📋 Fill out job card
+                          </button>
+                        )
+                      )}
                       {chatOpenId === r.id ? (
                         accessToken && user && <ChatBox requestId={r.id} accessToken={accessToken} myUserId={user.id} />
                       ) : (

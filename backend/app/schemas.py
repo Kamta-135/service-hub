@@ -3,7 +3,7 @@ from typing import Optional, List
 
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 
-from app.models import RequestStatus, Priority, Role, PricingType, VerificationStatus, ComplaintCategory, ComplaintStatus, QuoteStatus
+from app.models import RequestStatus, Priority, Role, PricingType, VerificationStatus, ComplaintCategory, ComplaintStatus, QuoteStatus, WarrantyClaimStatus
 
 
 # ---------- Catalog (categories / subcategories / services) ----------
@@ -146,6 +146,53 @@ class QuoteOut(BaseModel):
     created_at: datetime
 
 
+# ---------- Job Card / Warranty ----------
+
+class JobCardCreate(BaseModel):
+    work_performed: str = Field(..., min_length=1, max_length=2000)
+    materials_used: Optional[str] = Field(None, max_length=1000)
+    final_amount: Optional[float] = Field(None, ge=0)
+    warranty_days: Optional[int] = Field(None, ge=0, le=3650)
+    warranty_terms: Optional[str] = Field(None, max_length=1000)
+
+
+class JobCardOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    request_id: str
+    provider_id: str
+    customer_id: str
+    work_performed: str
+    materials_used: Optional[str] = None
+    final_amount: Optional[float] = None
+    warranty_days: Optional[int] = None
+    warranty_terms: Optional[str] = None
+    customer_confirmed_at: Optional[datetime] = None
+    created_at: datetime
+    warranty_active: bool = False  # computed — is a claim still raisable right now
+
+
+class WarrantyClaimCreate(BaseModel):
+    description: str = Field(..., min_length=1, max_length=2000)
+
+
+class WarrantyClaimOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    job_card_id: str
+    customer_id: str
+    description: str
+    status: WarrantyClaimStatus
+    admin_note: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class WarrantyClaimStatusUpdate(BaseModel):
+    status: WarrantyClaimStatus
+    admin_note: Optional[str] = Field(None, max_length=1000)
+
+
 # ---------- Notifications ----------
 
 class NotificationOut(BaseModel):
@@ -253,7 +300,12 @@ class UserOut(BaseModel):
     phone: str
     name: Optional[str] = None
     role: Role
+    location_text: Optional[str] = None
     verification_status: Optional[VerificationStatus] = None
+
+
+class UserLocationUpdate(BaseModel):
+    location_text: str = Field(..., min_length=1, max_length=200)
 
 
 class TokenOut(BaseModel):

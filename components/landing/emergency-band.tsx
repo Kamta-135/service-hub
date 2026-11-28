@@ -28,7 +28,7 @@ export function EmergencyBand() {
             </p>
             <Link
               href="/login"
-              className="mt-6 inline-flex h-14 items-center justify-center rounded-xl bg-white px-7 text-lg font-semibold text-alert transition-all duration-200 hover:bg-white/90 active:scale-[0.98]"
+              className="mt-6 inline-flex h-14 items-center justify-center rounded-xl bg-white px-7 text-lg font-semibold text-alert transition-transform duration-150 ease-smooth hover:bg-white/90 active:scale-95"
             >
               Open Emergency Help
             </Link>

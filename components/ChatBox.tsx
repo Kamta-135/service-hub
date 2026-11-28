@@ -35,9 +35,9 @@ export default function ChatBox({
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+    <div className="mt-4 rounded-2xl bg-white p-4 shadow-soft">
       <p className="text-sm font-semibold text-ink">Chat</p>
-      <div className="mt-3 max-h-56 space-y-2 overflow-y-auto">
+      <div className="mt-3 max-h-56 space-y-2 overflow-y-auto scroll-fade-y">
         {messages.length === 0 && <p className="text-xs text-black/35">No messages yet — say hello.</p>}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.sender_id === myUserId ? "justify-end" : "justify-start"}`}>
@@ -62,7 +62,7 @@ export default function ChatBox({
         <button
           onClick={handleSend}
           disabled={sending}
-          className="h-10 rounded-xl bg-ink px-4 text-xs font-bold text-white disabled:opacity-50"
+          className="h-10 rounded-xl bg-ink px-4 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-50"
         >
           Send
         </button>

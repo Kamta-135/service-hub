@@ -38,9 +38,9 @@ export function TrustSection() {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-xl shadow-brand/5 sm:p-6">
+        <div className="rounded-2xl bg-white p-5 shadow-soft-lg sm:p-6">
           <div className="flex items-start gap-4">
-            <div className="h-16 w-16 shrink-0 rounded-full bg-brand/10 bg-[url('https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&q=80')] bg-cover bg-center" />
+            <div className="h-16 w-16 shrink-0 rounded-squircle bg-brand/10 bg-[url('https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&q=80')] bg-cover bg-center" />
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h3 className="font-display font-bold text-ink">Ramesh Kushwaha</h3>
@@ -48,11 +48,11 @@ export function TrustSection() {
               </div>
               <p className="text-sm text-ink/50">Electrician · 9 yrs experience</p>
               <div className="mt-1.5 flex items-center gap-3 text-xs text-ink/50">
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1 tabular-nums">
                   <Star className="h-3.5 w-3.5 fill-brand text-brand" />
                   4.8 (312 reviews)
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1 tabular-nums">
                   <MapPin className="h-3.5 w-3.5" />
                   1.2 km away
                 </span>
@@ -62,14 +62,14 @@ export function TrustSection() {
 
           <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
             <AvailabilityBadge status="available" />
-            <span className="font-mono text-xs text-ink/40">640 services completed</span>
+            <span className="font-mono text-xs tabular-nums text-ink/40">640 services completed</span>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <button className="h-11 rounded-xl border-2 border-brand text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white">
+            <button className="h-11 rounded-xl border-2 border-brand text-sm font-semibold text-brand transition-transform duration-150 ease-smooth hover:bg-brand hover:text-white active:scale-95">
               Call Now
             </button>
-            <button className="h-11 rounded-xl bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-light">
+            <button className="h-11 rounded-xl bg-brand text-sm font-semibold text-white transition-transform duration-150 ease-smooth hover:bg-brand-light active:scale-95">
               Request Service
             </button>
           </div>

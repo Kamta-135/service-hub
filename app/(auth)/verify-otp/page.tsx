@@ -147,9 +147,9 @@ function VerifyOtpForm() {
       <button
         onClick={handleResend}
         disabled={resendCooldown > 0}
-        className="mx-auto mt-5 block text-sm font-semibold text-brand disabled:text-black/30"
+        className="mx-auto mt-5 flex min-h-11 items-center justify-center text-sm font-semibold text-brand transition-transform duration-150 ease-smooth active:scale-95 disabled:text-black/30"
       >
-        {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : "Resend code"}
+        {resendCooldown > 0 ? <span className="tabular-nums">Resend code in {resendCooldown}s</span> : "Resend code"}
       </button>
     </div>
   );

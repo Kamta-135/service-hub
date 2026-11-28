@@ -33,7 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center font-semibold font-body transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]",
+          "inline-flex items-center justify-center font-semibold font-body transition-all duration-150 ease-smooth disabled:opacity-50 disabled:pointer-events-none active:scale-95",
           variantStyles[variant],
           sizeStyles[size],
           className

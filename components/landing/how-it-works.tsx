@@ -38,7 +38,7 @@ export function HowItWorks() {
           <div className="absolute left-0 right-0 top-9 hidden h-px bg-line sm:block" />
           {steps.map((step) => (
             <div key={step.n} className="relative flex flex-col gap-4">
-              <div className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl border-2 border-brand bg-canvas font-display text-xl font-bold text-brand">
+              <div className="flex h-[72px] w-[72px] items-center justify-center rounded-squircle border-2 border-brand bg-canvas font-display text-xl font-bold text-brand">
                 {step.n}
               </div>
               <div className="flex items-center gap-2 text-brand">

@@ -121,6 +121,40 @@ SEED = [
             ]},
         ],
     },
+    {
+        "name": "Fitness, Sports & Coaching", "slug": "fitness-sports-coaching", "icon": "🏋️",
+        "subcategories": [
+            {"name": "Fitness Training", "slug": "fitness-training", "services": [
+                {"name": "Gym Trainer", "slug": "gym-trainer", "pricing_type": PricingType.HOURLY, "starting_price": 300},
+                {"name": "Personal Trainer (home visit)", "slug": "personal-trainer", "pricing_type": PricingType.HOURLY, "starting_price": 400},
+                {"name": "Yoga Instructor", "slug": "yoga-instructor", "pricing_type": PricingType.HOURLY, "starting_price": 250},
+                {"name": "Zumba/Aerobics Trainer", "slug": "zumba-trainer", "pricing_type": PricingType.HOURLY},
+            ]},
+            {"name": "Sports Coaching", "slug": "sports-coaching", "services": [
+                {"name": "Sports Trainer (general)", "slug": "sports-trainer", "pricing_type": PricingType.HOURLY, "starting_price": 300},
+                {"name": "Cricket Coach", "slug": "cricket-coach", "pricing_type": PricingType.HOURLY},
+                {"name": "Football Coach", "slug": "football-coach", "pricing_type": PricingType.HOURLY},
+                {"name": "Badminton Coach", "slug": "badminton-coach", "pricing_type": PricingType.HOURLY},
+                {"name": "Swimming Instructor", "slug": "swimming-instructor", "pricing_type": PricingType.HOURLY, "starting_price": 350},
+            ]},
+            {"name": "Performing Arts", "slug": "performing-arts", "services": [
+                {"name": "Dance Teacher", "slug": "dance-teacher", "pricing_type": PricingType.HOURLY, "starting_price": 300},
+                {"name": "Music Teacher", "slug": "music-teacher", "pricing_type": PricingType.HOURLY, "starting_price": 300},
+                {"name": "Singing Coach", "slug": "singing-coach", "pricing_type": PricingType.HOURLY},
+            ]},
+        ],
+    },
+    {
+        "name": "Education & Tutoring", "slug": "education-tutoring", "icon": "📚",
+        "subcategories": [
+            {"name": "Academic", "slug": "academic-tutoring", "services": [
+                {"name": "Home Tutor (school subjects)", "slug": "home-tutor", "pricing_type": PricingType.HOURLY, "starting_price": 200},
+                {"name": "Spoken English Coach", "slug": "spoken-english", "pricing_type": PricingType.HOURLY},
+                {"name": "Computer Classes", "slug": "computer-classes", "pricing_type": PricingType.HOURLY},
+                {"name": "Competitive Exam Coaching", "slug": "exam-coaching", "pricing_type": PricingType.HOURLY},
+            ]},
+        ],
+    },
 ]
 
 

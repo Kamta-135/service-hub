@@ -22,7 +22,7 @@ function NewRequestForm() {
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [selectedServiceId, setSelectedServiceId] = useState<string>("");
   const [description, setDescription] = useState("");
-  const [locationText, setLocationText] = useState("");
+  const [locationText, setLocationText] = useState(user?.location_text || "");
   const [priority, setPriority] = useState<Priority>(
     (params.get("priority") as Priority) || "normal"
   );
@@ -143,7 +143,7 @@ function NewRequestForm() {
                   key={p.value}
                   type="button"
                   onClick={() => setPriority(p.value)}
-                  className={`rounded-xl border p-3 text-left transition-colors ${
+                  className={`rounded-xl border p-3 text-left transition-all duration-200 ease-smooth active:scale-95 ${
                     priority === p.value
                       ? "border-brand bg-brand/10"
                       : "border-black/10 bg-white"
@@ -163,7 +163,7 @@ function NewRequestForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="h-14 w-full rounded-xl bg-gradient-to-r from-brand to-brand-light text-base font-bold text-white disabled:opacity-50"
+            className="h-14 w-full rounded-xl bg-gradient-to-r from-brand to-brand-light text-base font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-50"
           >
             {submitting ? "Submitting..." : "Submit Request"}
           </button>

@@ -83,25 +83,43 @@ def find_nearby_providers(
 
     candidates = q.all()
 
-    results = []
+    # Filter by distance first (cheap, in-memory), THEN fetch review
+    # aggregates in ONE batched query for just the matches — avoids an
+    # N+1 query pattern that would get slow as the provider count grows.
+    matched = []
     for profile in candidates:
         distance = haversine_km(lat, lng, profile.lat, profile.lng)
         effective_radius = profile.service_radius_km or 10.0
         if radius_km is not None:
             effective_radius = min(effective_radius, radius_km)
-        if distance > effective_radius:
-            continue
+        if distance <= effective_radius:
+            matched.append((profile, round(distance, 2)))
 
-        review_summary = get_provider_reviews(db, profile.user_id, limit=1, offset=0)
+    matched_ids = [p.user_id for p, _ in matched]
+    review_stats: dict[str, tuple[float | None, int]] = {}
+    if matched_ids:
+        from sqlalchemy import func
+        from app.models import Review
+        rows = (
+            db.query(Review.provider_id, func.avg(Review.rating), func.count(Review.id))
+            .filter(Review.provider_id.in_(matched_ids))
+            .group_by(Review.provider_id)
+            .all()
+        )
+        review_stats = {pid: (round(avg, 2) if avg is not None else None, count) for pid, avg, count in rows}
+
+    results = []
+    for profile, distance in matched:
+        avg_rating, review_count = review_stats.get(profile.user_id, (None, 0))
         results.append(NearbyProviderOut(
             provider_id=profile.user_id,
             name=profile.user.name if profile.user else None,
             bio=profile.bio,
             experience_years=profile.experience_years,
             verification_status=profile.verification_status,
-            distance_km=round(distance, 2),
-            average_rating=review_summary["average_rating"],
-            review_count=review_summary["review_count"],
+            distance_km=distance,
+            average_rating=avg_rating,
+            review_count=review_count,
         ))
 
     results.sort(key=lambda r: r.distance_km)

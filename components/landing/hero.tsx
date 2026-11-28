@@ -42,13 +42,13 @@ export function Hero() {
           >
             <Link
               href="/login"
-              className="inline-flex h-14 items-center justify-center gap-2.5 rounded-xl bg-brand px-7 text-lg font-semibold text-white transition-all duration-200 hover:bg-brand-light active:scale-[0.98]"
+              className="inline-flex h-14 items-center justify-center gap-2.5 rounded-xl bg-brand px-7 text-lg font-semibold text-white transition-transform duration-150 ease-smooth hover:bg-brand-light active:scale-95"
             >
               Find Help Near Me
             </Link>
             <Link
               href="/login"
-              className="inline-flex h-14 items-center justify-center gap-2.5 rounded-xl bg-red-600 px-7 text-lg font-semibold text-white shadow-md shadow-red-600/20 transition-all duration-200 hover:bg-red-700 active:scale-[0.98]"
+              className="inline-flex h-14 items-center justify-center gap-2.5 rounded-xl bg-red-600 px-7 text-lg font-semibold text-white shadow-soft transition-transform duration-150 ease-smooth hover:bg-red-700 active:scale-95"
             >
               <Siren className="h-5 w-5" />
               Emergency Help

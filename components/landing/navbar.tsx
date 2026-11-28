@@ -36,20 +36,20 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="hidden h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:inline-flex"
+            className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-red-600 px-3.5 text-sm font-semibold text-white shadow-soft transition-transform duration-150 ease-smooth hover:bg-red-700 active:scale-95 sm:inline-flex"
           >
             <Siren className="h-4 w-4" />
             Emergency
           </Link>
           <Link
             href="/login"
-            className="hidden h-9 items-center rounded-lg px-3.5 text-sm font-semibold text-brand hover:bg-brand/10 sm:inline-flex"
+            className="hidden min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold text-brand transition-transform duration-150 ease-smooth hover:bg-brand/10 active:scale-95 sm:inline-flex"
           >
             Log In
           </Link>
           <Link
             href="/login"
-            className="inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-sm font-semibold text-white hover:bg-brand-dark"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3.5 text-sm font-semibold text-white transition-transform duration-150 ease-smooth hover:bg-brand-dark active:scale-95"
           >
             Get Started
           </Link>

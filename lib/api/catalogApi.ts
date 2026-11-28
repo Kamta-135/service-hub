@@ -30,6 +30,10 @@ export function listCategories() {
   return apiFetch<CatalogCategory[]>("/categories");
 }
 
+export function getSupportInfo() {
+  return apiFetch<{ support_phone: string | null }>("/support-info");
+}
+
 export interface NearbyProvider {
   provider_id: string;
   name: string | null;

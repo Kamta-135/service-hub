@@ -51,10 +51,10 @@ export default function NotificationsPage() {
         ) : notifications.length === 0 ? (
           <p className="text-center text-sm text-black/40">Nothing yet — updates on your bookings will show up here.</p>
         ) : (
-          <div className="space-y-2">
+          <div className="max-h-[calc(100vh-180px)] space-y-2 overflow-y-auto scroll-fade-y">
             {notifications.map((n) => {
               const card = (
-                <div className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+                <div className="rounded-2xl bg-white p-4 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold text-ink">{n.title}</p>
                     <span className="shrink-0 text-xs text-black/35">{timeAgo(n.created_at)}</span>

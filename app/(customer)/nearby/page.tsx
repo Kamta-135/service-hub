@@ -54,21 +54,21 @@ export default function NearbyProvidersPage() {
         ) : (
           <div className="space-y-3">
             {providers.map((p) => (
-              <div key={p.provider_id} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+              <div key={p.provider_id} className="rounded-2xl bg-white p-4 shadow-soft">
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-sm font-bold text-ink">{p.name || "Provider"}</p>
                     {p.experience_years != null && (
-                      <p className="text-xs text-black/50">{p.experience_years} years experience</p>
+                      <p className="text-xs tabular-nums text-black/50">{p.experience_years} years experience</p>
                     )}
                   </div>
-                  <span className="text-xs font-semibold text-brand">{p.distance_km} km away</span>
+                  <span className="text-xs font-semibold tabular-nums text-brand">{p.distance_km} km away</span>
                 </div>
                 {p.bio && <p className="mt-2 text-xs text-black/60">{p.bio}</p>}
                 <div className="mt-2 flex items-center gap-3 text-xs text-black/45">
                   <span className="flex items-center gap-1 font-semibold text-green-700">✓ Verified</span>
                   {p.average_rating != null && (
-                    <span>⭐ {p.average_rating} ({p.review_count} review{p.review_count === 1 ? "" : "s"})</span>
+                    <span className="tabular-nums">⭐ {p.average_rating} ({p.review_count} review{p.review_count === 1 ? "" : "s"})</span>
                   )}
                 </div>
               </div>

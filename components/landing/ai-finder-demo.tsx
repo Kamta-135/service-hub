@@ -50,7 +50,7 @@ export function AIFinderDemo() {
   const displayedText = current.text.slice(0, Math.max(charCount, 0));
 
   return (
-    <div className="w-full max-w-xl rounded-2xl border border-line bg-white shadow-xl shadow-brand/5">
+    <div className="w-full max-w-xl rounded-2xl bg-white shadow-soft-lg">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3">
         <Sparkles className="h-4 w-4 text-brand" />
         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink/50">
@@ -66,7 +66,7 @@ export function AIFinderDemo() {
           </span>
           <button
             aria-label="Search by voice"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-colors hover:bg-brand hover:text-white"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-150 ease-smooth hover:bg-brand hover:text-white active:scale-95"
           >
             <Mic className="h-4 w-4" />
           </button>

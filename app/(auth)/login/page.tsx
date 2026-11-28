@@ -33,8 +33,10 @@ export default function LoginPage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
         setError("Too many attempts. Please wait a few minutes and try again.");
+      } else if (err instanceof ApiError) {
+        setError(`Server error (${err.status}). Please try again in a minute.`);
       } else {
-        setError("Couldn't send the code. Please try again.");
+        setError("Can't reach the server. It may be waking up — wait about a minute and try again.");
       }
     } finally {
       setLoading(false);
@@ -45,7 +47,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-brand-light font-display text-lg text-white">
+          <span className="flex h-12 w-12 items-center justify-center rounded-squircle bg-gradient-to-br from-brand to-brand-light font-display text-lg text-white">
             S
           </span>
           <h1 className="mt-4 font-display text-2xl text-ink">Welcome to Service.Hub</h1>
@@ -58,8 +60,8 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setRole("customer")}
-            className={`rounded-lg py-2.5 text-sm font-semibold transition-colors ${
-              role === "customer" ? "bg-white text-ink shadow-sm" : "text-black/50"
+            className={`min-h-11 rounded-lg py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth active:scale-95 ${
+              role === "customer" ? "bg-white text-ink shadow-soft" : "text-black/50"
             }`}
           >
             I need help
@@ -67,8 +69,8 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setRole("provider")}
-            className={`rounded-lg py-2.5 text-sm font-semibold transition-colors ${
-              role === "provider" ? "bg-white text-ink shadow-sm" : "text-black/50"
+            className={`min-h-11 rounded-lg py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth active:scale-95 ${
+              role === "provider" ? "bg-white text-ink shadow-soft" : "text-black/50"
             }`}
           >
             I provide services

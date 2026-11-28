@@ -33,7 +33,7 @@ export function Testimonials() {
         {notes.map((n) => (
           <figure
             key={n.name}
-            className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6"
+            className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-soft"
           >
             <blockquote className="font-display text-lg leading-snug text-ink">
               &ldquo;{n.quote}&rdquo;

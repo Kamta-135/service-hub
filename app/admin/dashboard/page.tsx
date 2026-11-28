@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { getAdminStats, listAdminProviders, updateProviderVerification, listAdminComplaints, resolveComplaint, type AdminStats, type ProviderProfile, type AdminComplaint } from "@/lib/api/adminApi";
+import CountUp from "@/components/CountUp";
 
 const STATUS_LABELS: Record<string, string> = {
   request_sent: "New / unassigned",
@@ -101,7 +102,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-canvas">
       <header className="flex items-center justify-between border-b border-black/5 bg-white px-5 py-4 sm:px-8">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-squircle bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white">
             S
           </span>
           <span className="font-display text-lg text-ink">
@@ -155,8 +156,8 @@ export default function AdminDashboardPage() {
                     { label: "Total requests", value: stats.total_requests },
                     { label: "Active now", value: stats.active_requests },
                   ].map((card) => (
-                    <div key={card.label} className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
-                      <p className="font-display text-2xl text-ink">{card.value}</p>
+                    <div key={card.label} className="rounded-2xl bg-white p-5 shadow-soft">
+                      <p className="font-display text-2xl text-ink"><CountUp value={card.value} /></p>
                       <p className="mt-1 text-xs font-semibold text-black/45">{card.label}</p>
                     </div>
                   ))}
@@ -174,10 +175,10 @@ export default function AdminDashboardPage() {
                   {Object.entries(stats.requests_by_status).map(([status, count]) => (
                     <div
                       key={status}
-                      className="flex items-center justify-between rounded-xl border border-black/5 bg-white px-4 py-3"
+                      className="flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-soft"
                     >
                       <span className="text-sm font-medium text-ink">{STATUS_LABELS[status] || status}</span>
-                      <span className="font-mono text-sm font-bold text-black/60">{count}</span>
+                      <span className="font-mono text-sm font-bold text-black/60"><CountUp value={count} /></span>
                     </div>
                   ))}
                 </div>
@@ -208,7 +209,7 @@ export default function AdminDashboardPage() {
                 <p className="text-sm text-black/40">No providers match this filter.</p>
               )}
               {providers.map((p) => (
-                <div key={p.user_id} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+                <div key={p.user_id} className="rounded-2xl bg-white p-4 shadow-soft">
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-sm font-bold text-ink">{p.name || "Unnamed provider"}</p>
@@ -231,7 +232,7 @@ export default function AdminDashboardPage() {
                     {p.verification_status !== "verified" && (
                       <button
                         onClick={() => handleVerify(p.user_id, "verified")}
-                        className="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white"
+                        className="min-h-11 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95"
                       >
                         Verify
                       </button>
@@ -239,7 +240,7 @@ export default function AdminDashboardPage() {
                     {p.verification_status !== "rejected" && (
                       <button
                         onClick={() => handleVerify(p.user_id, "rejected")}
-                        className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white"
+                        className="min-h-11 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95"
                       >
                         Reject
                       </button>
@@ -247,7 +248,7 @@ export default function AdminDashboardPage() {
                     {p.verification_status !== "suspended" && p.verification_status === "verified" && (
                       <button
                         onClick={() => handleVerify(p.user_id, "suspended")}
-                        className="rounded-lg bg-black/10 px-3 py-1.5 text-xs font-bold text-ink"
+                        className="min-h-11 rounded-lg bg-black/10 px-3 py-1.5 text-xs font-bold text-ink transition-transform duration-150 ease-smooth active:scale-95"
                       >
                         Suspend
                       </button>
@@ -284,7 +285,7 @@ export default function AdminDashboardPage() {
                 <p className="text-sm text-black/40">No complaints match this filter.</p>
               )}
               {complaints.map((c) => (
-                <div key={c.id} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+                <div key={c.id} className="rounded-2xl bg-white p-4 shadow-soft">
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-sm font-bold capitalize text-ink">{c.category.replace(/_/g, " ")}</p>
@@ -298,16 +299,16 @@ export default function AdminDashboardPage() {
                     </span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button onClick={() => handleResolveComplaint(c.id, "under_review")} className="rounded-lg bg-black/10 px-3 py-1.5 text-xs font-bold text-ink">
+                    <button onClick={() => handleResolveComplaint(c.id, "under_review")} className="min-h-11 rounded-lg bg-black/10 px-3 py-1.5 text-xs font-bold text-ink transition-transform duration-150 ease-smooth active:scale-95">
                       Mark reviewing
                     </button>
-                    <button onClick={() => handleResolveComplaint(c.id, "resolved")} className="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white">
+                    <button onClick={() => handleResolveComplaint(c.id, "resolved")} className="min-h-11 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95">
                       Resolve
                     </button>
-                    <button onClick={() => handleResolveComplaint(c.id, "rejected")} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
+                    <button onClick={() => handleResolveComplaint(c.id, "rejected")} className="min-h-11 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95">
                       Reject
                     </button>
-                    <button onClick={() => handleResolveComplaint(c.id, "escalated")} className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-white">
+                    <button onClick={() => handleResolveComplaint(c.id, "escalated")} className="min-h-11 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95">
                       Escalate
                     </button>
                   </div>

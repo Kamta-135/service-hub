@@ -7,6 +7,9 @@ import { useAuthStore } from "@/store/authStore";
 import { useGuestAuth } from "@/hooks/useGuestAuth";
 import { listRequests, type ServiceRequest, type RequestStatus } from "@/lib/api/requestsApi";
 import NotificationBell from "@/components/NotificationBell";
+import LanguageToggle from "@/components/LanguageToggle";
+import { updateMyLocation } from "@/lib/api/authApi";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const categories = [
   { icon: "⚡", name: "Electric", full: "Electrician" },
@@ -50,8 +53,18 @@ const navItems = [
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { logout } = useAuthStore();
+  const { logout, updateUser } = useAuthStore();
   const { user, accessToken, ready } = useGuestAuth("customer");
+  const { t } = useLanguage();
+  const [editingLocation, setEditingLocation] = useState(false);
+  const [locationInput, setLocationInput] = useState("");
+
+  async function handleSaveLocation() {
+    if (!accessToken || !locationInput.trim()) return;
+    await updateMyLocation(accessToken, locationInput.trim());
+    updateUser({ location_text: locationInput.trim() });
+    setEditingLocation(false);
+  }
   const [myRequests, setMyRequests] = useState<ServiceRequest[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(true);
 
@@ -87,7 +100,7 @@ export default function DashboardPage() {
       {/* DESKTOP SIDEBAR */}
       <aside className="sticky top-0 z-10 hidden h-screen w-64 shrink-0 flex-col border-r border-black/5 bg-white px-5 py-6 md:flex">
         <div className="flex items-center gap-2 px-1">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-squircle bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white">
             S
           </span>
           <span className="font-display text-lg text-ink">
@@ -137,13 +150,13 @@ export default function DashboardPage() {
             }}
             className="mt-auto flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-black/50 hover:bg-black/[0.03] hover:text-ink"
           >
-            ↩ Log out
+            ↩ {t("dashboard.logout")}
           </button>
         </nav>
 
         <Link
           href="/requests/new?priority=emergency"
-          className="flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-bold text-red-600 hover:bg-red-100"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-bold text-red-600 transition-transform duration-150 ease-smooth hover:bg-red-100 active:scale-95"
         >
           🚨 Emergency Help
         </Link>
@@ -153,18 +166,41 @@ export default function DashboardPage() {
       <main className="min-h-screen w-full flex-1 pb-24 md:pb-8">
         <header className="flex items-center justify-between px-5 pb-3 pt-7 sm:px-8 md:px-10">
           <div>
-            <p className="text-sm font-medium text-black/45">Good evening</p>
-            <p className="mt-0.5 font-display text-lg text-ink md:text-xl">Hi, {firstName}</p>
+            <p className="text-sm font-medium text-black/45">{t("dashboard.goodEvening")}</p>
+            <p className="mt-0.5 font-display text-lg text-ink md:text-xl">{t("dashboard.hi")}, {firstName}</p>
           </div>
           <div className="flex items-center gap-3">
+            <LanguageToggle />
             {accessToken && <NotificationBell accessToken={accessToken} />}
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white ring-2 ring-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-squircle bg-gradient-to-br from-brand to-brand-light font-display text-sm text-white ring-2 ring-white shadow-soft">
               {firstName[0]?.toUpperCase()}
             </div>
           </div>
         </header>
 
         <div className="px-5 sm:px-8 md:px-10">
+          {editingLocation ? (
+            <div className="mb-3 flex gap-2">
+              <input
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value)}
+                placeholder={t("dashboard.locationPlaceholder")}
+                className="h-10 flex-1 rounded-xl border border-black/10 bg-white px-3 text-sm text-ink placeholder:text-black/35"
+                autoFocus
+              />
+              <button onClick={handleSaveLocation} className="min-h-11 rounded-xl bg-brand px-4 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95">
+                {t("dashboard.save")}
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => { setLocationInput(user.location_text || ""); setEditingLocation(true); }}
+              className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-black/50"
+            >
+              📍 {user.location_text || t("dashboard.setLocation")}
+            </button>
+          )}
+
           {/* SEARCH */}
           <div className="flex items-center gap-3">
             <div className="flex flex-1 items-center gap-2.5 rounded-2xl border border-black/10 bg-white px-4 py-3.5 shadow-sm">
@@ -186,7 +222,7 @@ export default function DashboardPage() {
           <div className="mt-4 overflow-hidden rounded-2xl bg-gradient-to-r from-brand to-brand-light p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-black/60">Limited time</p>
             <p className="font-display text-xl text-black">Get 25% off your first service</p>
-            <button className="mt-3 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">
+            <button className="mt-3 min-h-11 rounded-full bg-black px-4 py-2 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95">
               Book now
             </button>
           </div>
@@ -201,7 +237,7 @@ export default function DashboardPage() {
                   href={`/requests/new?service=${encodeURIComponent(c.full)}`}
                   className="flex flex-col items-center gap-2"
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-2xl">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-squircle bg-brand/10 text-2xl">
                     {c.icon}
                   </div>
                   <p className="text-[11px] font-semibold text-black/60">{c.name}</p>
@@ -213,13 +249,13 @@ export default function DashboardPage() {
           {/* MY REQUESTS */}
           <section id="your-requests" className="mt-8 scroll-mt-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-base text-ink">Your requests</h2>
+              <h2 className="font-display text-base text-ink">{t("dashboard.yourRequests")}</h2>
               <div className="flex gap-3">
                 <Link href="/nearby" className="text-xs font-bold text-black/50">
-                  📍 Near me
+                  📍 {t("dashboard.nearMe")}
                 </Link>
                 <Link href="/requests/new" className="text-xs font-bold text-brand">
-                  + New request
+                  + {t("dashboard.newRequest")}
                 </Link>
               </div>
             </div>
@@ -238,9 +274,9 @@ export default function DashboardPage() {
                   <Link
                     key={r.id}
                     href={`/requests/${r.id}`}
-                    className="flex items-center gap-3 rounded-2xl border border-black/5 bg-white p-3 shadow-sm"
+                    className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft"
                   >
-                    <div className="h-11 w-11 shrink-0 rounded-full bg-gradient-to-br from-brand/30 to-brand-light/20" />
+                    <div className="h-11 w-11 shrink-0 rounded-squircle bg-gradient-to-br from-brand/30 to-brand-light/20" />
                     <div className="flex-1">
                       <p className="text-sm font-bold capitalize text-ink">{r.service_type}</p>
                       <p className={`text-xs font-semibold ${STATUS_COLOR[r.status]}`}>
@@ -258,23 +294,23 @@ export default function DashboardPage() {
 
       {/* MOBILE BOTTOM NAV */}
       <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-black/5 bg-white/95 py-2.5 backdrop-blur-md md:hidden">
-        <button className="flex flex-col items-center gap-1 px-3 text-brand">
+        <button className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-brand transition-transform duration-150 ease-smooth active:scale-95">
           <span className="text-lg">🏠</span>
           <span className="text-[10px] font-bold">Home</span>
         </button>
-        <button className="flex flex-col items-center gap-1 px-3 text-black/35">
+        <button className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-black/35 transition-transform duration-150 ease-smooth active:scale-95">
           <span className="text-lg">🔍</span>
           <span className="text-[10px] font-semibold">Search</span>
         </button>
-        <button className="flex flex-col items-center gap-1 px-3 text-black/35">
+        <button className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-black/35 transition-transform duration-150 ease-smooth active:scale-95">
           <span className="text-lg">📋</span>
           <span className="text-[10px] font-semibold">Requests</span>
         </button>
-        <button className="flex flex-col items-center gap-1 px-3 text-black/35">
+        <button className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-black/35 transition-transform duration-150 ease-smooth active:scale-95">
           <span className="text-lg">💬</span>
           <span className="text-[10px] font-semibold">Messages</span>
         </button>
-        <button className="flex flex-col items-center gap-1 px-3 text-black/35">
+        <button className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-black/35 transition-transform duration-150 ease-smooth active:scale-95">
           <span className="text-lg">👤</span>
           <span className="text-[10px] font-semibold">Profile</span>
         </button>

@@ -53,6 +53,14 @@ const config: Config = {
       },
       borderRadius: {
         stamp: "999px",
+        squircle: "28% / 28%",
+      },
+      boxShadow: {
+        soft: "0 2px 8px rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.3)",
+        "soft-lg": "0 8px 24px rgba(0,0,0,0.35)",
+      },
+      transitionTimingFunction: {
+        smooth: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
       keyframes: {
         "fade-slide-up": {

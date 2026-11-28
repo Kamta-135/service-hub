@@ -17,6 +17,11 @@ if TURSO_DATABASE_URL and TURSO_AUTH_TOKEN:
     engine = create_engine(
         f"sqlite+{TURSO_DATABASE_URL}?secure=true",
         connect_args={"auth_token": TURSO_AUTH_TOKEN},
+        # Turso connections go stale after idle time (and Render's free tier
+        # sleeps). pre_ping tests a connection before use and silently
+        # reconnects if it died; recycle retires old ones proactively.
+        pool_pre_ping=True,
+        pool_recycle=240,
     )
 else:
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./service_hub.db")

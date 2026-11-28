@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { getRequest, submitReview, fileComplaint, listQuotes, acceptQuote, type ServiceRequestDetail, type RequestStatus, type ComplaintCategory, type Quote } from "@/lib/api/requestsApi";
 import { ApiError } from "@/lib/api/client";
+import { getJobCard, confirmJobCard, raiseWarrantyClaim, type JobCard } from "@/lib/api/jobCardApi";
 import ChatBox from "@/components/ChatBox";
 
 function QuotesList({ requestId, accessToken, onAccepted }: { requestId: string; accessToken: string; onAccepted: () => void }) {
@@ -46,7 +47,7 @@ function QuotesList({ requestId, accessToken, onAccepted }: { requestId: string;
           .slice()
           .sort((a, b) => a.amount - b.amount)
           .map((q) => (
-            <div key={q.id} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+            <div key={q.id} className="rounded-2xl bg-white p-4 shadow-soft">
               <div className="flex items-baseline justify-between">
                 <span className="font-display text-xl text-ink">₹{q.amount}</span>
                 {q.eta_minutes != null && (
@@ -61,7 +62,7 @@ function QuotesList({ requestId, accessToken, onAccepted }: { requestId: string;
               <button
                 onClick={() => handleAccept(q.id)}
                 disabled={accepting === q.id}
-                className="mt-3 h-10 w-full rounded-xl bg-brand text-sm font-bold text-white disabled:opacity-50"
+                className="mt-3 min-h-11 w-full rounded-xl bg-brand text-sm font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-50"
               >
                 {accepting === q.id ? "Accepting..." : "Accept this quote"}
               </button>
@@ -89,6 +90,7 @@ function ComplaintBox({ requestId, accessToken }: { requestId: string; accessTok
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [tokenNumber, setTokenNumber] = useState<string | null>(null);
   const [alreadyOpen, setAlreadyOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,7 +102,8 @@ function ComplaintBox({ requestId, accessToken }: { requestId: string; accessTok
     setError(null);
     setSubmitting(true);
     try {
-      await fileComplaint(accessToken, requestId, category, description.trim());
+      const complaint = await fileComplaint(accessToken, requestId, category, description.trim());
+      setTokenNumber(complaint.id.slice(0, 8).toUpperCase());
       setSubmitted(true);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -115,9 +118,16 @@ function ComplaintBox({ requestId, accessToken }: { requestId: string; accessTok
 
   if (submitted || alreadyOpen) {
     return (
-      <p className="mt-4 text-center text-xs font-medium text-black/50">
-        {submitted ? "Your complaint has been filed — our team will review it." : "You already have an open complaint for this booking."}
-      </p>
+      <div className="mt-4 text-center">
+        <p className="text-xs font-medium text-black/50">
+          {submitted ? "Your complaint has been filed — our team will review it." : "You already have an open complaint for this booking."}
+        </p>
+        {tokenNumber && (
+          <p className="mt-1 text-xs font-bold text-ink">
+            Reference / Token No: <span className="font-mono">{tokenNumber}</span>
+          </p>
+        )}
+      </div>
     );
   }
 
@@ -125,7 +135,7 @@ function ComplaintBox({ requestId, accessToken }: { requestId: string; accessTok
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mt-4 w-full text-center text-xs font-semibold text-red-600 underline"
+        className="mt-4 flex min-h-11 w-full items-center justify-center text-center text-xs font-semibold text-red-600 underline"
       >
         Report an issue with this booking
       </button>
@@ -133,7 +143,7 @@ function ComplaintBox({ requestId, accessToken }: { requestId: string; accessTok
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
+    <div className="mt-4 rounded-2xl bg-white p-5 shadow-soft">
       <p className="text-sm font-semibold text-ink">Report an issue</p>
       <select
         value={category}
@@ -156,11 +166,11 @@ function ComplaintBox({ requestId, accessToken }: { requestId: string; accessTok
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="h-10 flex-1 rounded-xl bg-red-600 text-sm font-bold text-white disabled:opacity-50"
+          className="min-h-11 flex-1 rounded-xl bg-red-600 text-sm font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-50"
         >
           {submitting ? "Submitting..." : "Submit complaint"}
         </button>
-        <button onClick={() => setOpen(false)} className="h-10 px-4 text-sm font-semibold text-black/50">
+        <button onClick={() => setOpen(false)} className="min-h-11 px-4 text-sm font-semibold text-black/50 transition-transform duration-150 ease-smooth active:scale-95">
           Cancel
         </button>
       </div>
@@ -175,6 +185,96 @@ const STEPS: { status: RequestStatus; label: string }[] = [
   { status: "service_started", label: "Service started" },
   { status: "completed", label: "Completed" },
 ];
+
+function JobCardBox({ requestId, accessToken }: { requestId: string; accessToken: string }) {
+  const [jobCard, setJobCard] = useState<JobCard | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [claimText, setClaimText] = useState("");
+  const [claimSubmitted, setClaimSubmitted] = useState(false);
+
+  useEffect(() => {
+    getJobCard(accessToken, requestId)
+      .then(setJobCard)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [accessToken, requestId]);
+
+  async function handleConfirm() {
+    setConfirming(true);
+    try {
+      const updated = await confirmJobCard(accessToken, requestId);
+      setJobCard(updated);
+    } finally {
+      setConfirming(false);
+    }
+  }
+
+  async function handleClaim() {
+    if (!claimText.trim()) return;
+    try {
+      await raiseWarrantyClaim(accessToken, requestId, claimText.trim());
+      setClaimSubmitted(true);
+      setClaimOpen(false);
+    } catch {
+      // stays open for retry
+    }
+  }
+
+  if (loading || !jobCard) return null;
+
+  return (
+    <div className="mt-6 rounded-2xl bg-white p-5 shadow-soft">
+      <p className="text-sm font-semibold text-ink">Job Card</p>
+      <p className="mt-2 text-xs text-black/60">{jobCard.work_performed}</p>
+      {jobCard.materials_used && <p className="mt-1 text-xs text-black/45">Materials: {jobCard.materials_used}</p>}
+      {jobCard.final_amount != null && (
+        <p className="mt-1 text-sm font-bold text-ink">₹{jobCard.final_amount}</p>
+      )}
+      {jobCard.warranty_days ? (
+        <p className={`mt-1 text-xs font-semibold ${jobCard.warranty_active ? "text-green-700" : "text-black/40"}`}>
+          {jobCard.warranty_active ? `${jobCard.warranty_days}-day warranty active` : "Warranty expired"}
+        </p>
+      ) : null}
+
+      {!jobCard.customer_confirmed_at ? (
+        <button
+          onClick={handleConfirm}
+          disabled={confirming}
+          className="mt-3 min-h-11 w-full rounded-xl bg-ink text-sm font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-50"
+        >
+          {confirming ? "Confirming..." : "Confirm work was completed"}
+        </button>
+      ) : (
+        <p className="mt-3 text-xs font-medium text-green-700">✓ You confirmed this job</p>
+      )}
+
+      {jobCard.warranty_active && (
+        claimSubmitted ? (
+          <p className="mt-2 text-xs font-medium text-black/50">Warranty claim submitted — we'll follow up.</p>
+        ) : claimOpen ? (
+          <div className="mt-2">
+            <textarea
+              value={claimText}
+              onChange={(e) => setClaimText(e.target.value)}
+              rows={2}
+              placeholder="What went wrong?"
+              className="w-full rounded-xl border border-black/10 bg-white p-3 text-sm text-ink placeholder:text-black/35"
+            />
+            <button onClick={handleClaim} className="mt-2 min-h-11 w-full rounded-lg bg-amber-500 text-xs font-bold text-white transition-transform duration-150 ease-smooth active:scale-95">
+              Submit warranty claim
+            </button>
+          </div>
+        ) : (
+          <button onClick={() => setClaimOpen(true)} className="mt-2 flex min-h-11 w-full items-center justify-center text-center text-xs font-semibold text-amber-600 underline">
+            Raise a warranty claim
+          </button>
+        )
+      )}
+    </div>
+  );
+}
 
 function ReviewBox({ requestId, accessToken }: { requestId: string; accessToken: string }) {
   const [rating, setRating] = useState(0);
@@ -207,7 +307,7 @@ function ReviewBox({ requestId, accessToken }: { requestId: string; accessToken:
 
   if (submitted || alreadyReviewed) {
     return (
-      <div className="mt-6 rounded-2xl border border-black/5 bg-white p-5 text-center shadow-sm">
+      <div className="mt-6 rounded-2xl bg-white p-5 text-center shadow-soft">
         <p className="text-sm font-semibold text-ink">
           {submitted ? "Thanks for your feedback! 🙌" : "You've already rated this service."}
         </p>
@@ -216,7 +316,7 @@ function ReviewBox({ requestId, accessToken }: { requestId: string; accessToken:
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
+    <div className="mt-6 rounded-2xl bg-white p-5 shadow-soft">
       <p className="text-sm font-semibold text-ink">Rate this service</p>
       <div className="mt-3 flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -225,7 +325,7 @@ function ReviewBox({ requestId, accessToken }: { requestId: string; accessToken:
             type="button"
             onClick={() => setRating(n)}
             aria-label={`${n} star${n > 1 ? "s" : ""}`}
-            className={`text-3xl leading-none transition-colors ${n <= rating ? "text-amber-400" : "text-black/15"}`}
+            className={`flex min-h-11 min-w-11 items-center justify-center text-3xl leading-none transition-all duration-150 ease-smooth active:scale-90 ${n <= rating ? "text-amber-400" : "text-black/15"}`}
           >
             ★
           </button>
@@ -242,7 +342,7 @@ function ReviewBox({ requestId, accessToken }: { requestId: string; accessToken:
       <button
         onClick={handleSubmit}
         disabled={submitting}
-        className="mt-3 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white disabled:opacity-50"
+        className="mt-3 min-h-11 w-full rounded-xl bg-brand text-sm font-bold text-white transition-transform duration-150 ease-smooth active:scale-95 disabled:opacity-50"
       >
         {submitting ? "Submitting..." : "Submit rating"}
       </button>
@@ -304,13 +404,13 @@ export default function RequestTrackingPage() {
           ← Back to dashboard
         </button>
 
-        <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl bg-white p-5 shadow-soft">
           <p className="font-display text-lg capitalize text-ink">{detail.service_type}</p>
           <p className="mt-1 text-sm text-black/60">{detail.description}</p>
           <p className="mt-2 text-xs text-black/40">📍 {detail.location_text}</p>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
+        <div className="mt-6 rounded-2xl bg-white p-5 shadow-soft">
           {isCancelled ? (
             <p className="text-sm font-bold text-red-600">This request was cancelled.</p>
           ) : (
@@ -359,6 +459,10 @@ export default function RequestTrackingPage() {
 
         {detail.status === "request_sent" && accessToken && (
           <QuotesList requestId={detail.id} accessToken={accessToken} onAccepted={load} />
+        )}
+
+        {detail.status === "completed" && accessToken && (
+          <JobCardBox requestId={detail.id} accessToken={accessToken} />
         )}
 
         {detail.status === "completed" && accessToken && (

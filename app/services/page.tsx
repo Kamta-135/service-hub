@@ -28,9 +28,9 @@ export default function ServicesPage() {
             <Link
               key={s.slug}
               href={`/services/${s.slug}`}
-              className="flex flex-col gap-3 rounded-2xl border border-black/5 bg-white p-4 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md"
+              className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-1 hover:shadow-soft-lg"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-2xl">
+              <div className="flex h-11 w-11 items-center justify-center rounded-squircle bg-brand/10 text-2xl">
                 {s.icon}
               </div>
               <div>

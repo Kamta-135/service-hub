@@ -6,6 +6,10 @@ from sqlalchemy.orm import Session
 from app.models import Message
 from app.services.request_service import _fetch
 from app.services.notification_service import notify
+from app.rate_limiter import check_and_record
+
+MAX_MESSAGES_PER_WINDOW = 30
+WINDOW_SECONDS = 60
 
 
 def _require_participant(req, user_id: str):
@@ -19,6 +23,9 @@ def send_message(db: Session, request_id: str, sender_id: str, body: str) -> Mes
 
     if not req.provider_id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Chat opens once a provider is assigned to this request.")
+
+    if not check_and_record(f"chat:{sender_id}", MAX_MESSAGES_PER_WINDOW, WINDOW_SECONDS):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "You're sending messages too quickly. Please slow down.")
 
     msg = Message(request_id=request_id, sender_id=sender_id, body=body)
     db.add(msg)

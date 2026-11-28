@@ -7,6 +7,7 @@ export interface User {
   phone: string;
   name: string | null;
   role: UserRole;
+  location_text?: string | null;
 }
 
 export interface TokenResponse {
@@ -24,6 +25,10 @@ export interface OtpRequestResponse {
 
 export function guestLogin(role: UserRole) {
   return apiFetch<TokenResponse>(`/auth/guest?role=${role}`, { method: "POST" });
+}
+
+export function updateMyLocation(token: string, locationText: string) {
+  return apiFetch(`/auth/me/location`, { method: "PATCH", token, body: { location_text: locationText } });
 }
 
 export function requestOtp(phone: string) {
