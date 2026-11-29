@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas text-ink font-body antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  ::selection {
+    @apply bg-brand/30;
+  }
+  :focus-visible {
+    outline: 2px solid #FF7A1A;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Default press feedback for every interactive element */
+button, a[role="button"], [data-clickable] {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:active, a[role="button"]:active, [data-clickable]:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ledger-style hairline background used on light sections */
+.bg-ledger {
+  background-image: linear-gradient(#ECE9E3 1px, transparent 1px);
+  background-size: 100% 32px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.scroll-fade-y {
+  mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+}
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+}
