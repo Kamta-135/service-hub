@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useAuthHydrated } from "@/store/authStore";
 import {
   listRequests,
   acceptRequest,
@@ -64,6 +64,7 @@ function timeAgo(iso: string) {
 export default function ProviderDashboardPage() {
   const router = useRouter();
   const { user, accessToken, logout } = useAuthStore();
+  const hydrated = useAuthHydrated();
 
   const [newRequests, setNewRequests] = useState<ServiceRequest[]>([]);
   const [myRequests, setMyRequests] = useState<ServiceRequest[]>([]);
@@ -119,6 +120,7 @@ export default function ProviderDashboardPage() {
   }, [accessToken, user]);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!accessToken) {
       router.replace("/login");
       return;
@@ -128,7 +130,7 @@ export default function ProviderDashboardPage() {
       return;
     }
     load();
-  }, [accessToken, user, router, load]);
+  }, [hydrated, accessToken, user, router, load]);
 
   async function handleAccept(id: string) {
     if (!accessToken) return;

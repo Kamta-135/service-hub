@@ -5,6 +5,7 @@ from app.models import Complaint, ComplaintStatus
 from app.schemas import ComplaintCreate, ComplaintStatusUpdate
 from app.services.request_service import _fetch
 from app.services.notification_service import notify
+from app.rate_limiter import check_and_record
 
 # An open complaint blocks filing a duplicate on the same request — stops
 # accidental double-submits — but a customer can file a new one once the
@@ -17,6 +18,8 @@ _BLOCKING_STATUSES = {
 
 
 def create_complaint(db: Session, request_id: str, customer_id: str, data: ComplaintCreate) -> Complaint:
+    if not check_and_record(f"complaint:{customer_id}", 10, 3600):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many complaints filed recently. Please try again later.")
     req = _fetch(db, request_id)
 
     if req.customer_id != customer_id:

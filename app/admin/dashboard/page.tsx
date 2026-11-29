@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useAuthHydrated } from "@/store/authStore";
 import { getAdminStats, listAdminProviders, updateProviderVerification, listAdminComplaints, resolveComplaint, type AdminStats, type ProviderProfile, type AdminComplaint } from "@/lib/api/adminApi";
 import CountUp from "@/components/CountUp";
 
@@ -26,6 +26,7 @@ const VERIFICATION_STYLES: Record<string, string> = {
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, accessToken, logout } = useAuthStore();
+  const hydrated = useAuthHydrated();
   const [tab, setTab] = useState<"overview" | "providers" | "complaints">("overview");
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [providers, setProviders] = useState<ProviderProfile[]>([]);
@@ -62,12 +63,13 @@ export default function AdminDashboardPage() {
   }, [accessToken, complaintFilter]);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!accessToken) {
       router.replace("/login");
       return;
     }
     load();
-  }, [accessToken, router, load]);
+  }, [hydrated, accessToken, router, load]);
 
   useEffect(() => {
     if (tab === "providers") loadProviders();

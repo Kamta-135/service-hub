@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useAuthHydrated } from "@/store/authStore";
 import { listNotifications, markAllNotificationsRead, type Notification } from "@/lib/api/notificationsApi";
 
 function timeAgo(iso: string) {
@@ -19,10 +19,12 @@ function timeAgo(iso: string) {
 export default function NotificationsPage() {
   const router = useRouter();
   const { accessToken, user } = useAuthStore();
+  const hydrated = useAuthHydrated();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!accessToken) {
       router.replace("/login");
       return;
@@ -34,7 +36,7 @@ export default function NotificationsPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [accessToken, router]);
+  }, [hydrated, accessToken, router]);
 
   const backHref = user?.role === "provider" ? "/provider/dashboard" : "/dashboard";
 

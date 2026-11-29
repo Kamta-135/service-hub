@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { User } from "@/lib/api/authApi";
@@ -26,3 +29,19 @@ export const useAuthStore = create<AuthState>()(
     { name: "service-hub-auth" }
   )
 );
+
+/**
+ * True once the saved session has been read back from localStorage.
+ *
+ * On a fresh page load the store starts empty for one render. A route guard
+ * that checks "is there a token?" before this is true would send a signed-in
+ * user to /login on every reload. Guards must wait for this first.
+ */
+export function useAuthHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    if (useAuthStore.persist.hasHydrated()) setHydrated(true);
+    return useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+  }, []);
+  return hydrated;
+}

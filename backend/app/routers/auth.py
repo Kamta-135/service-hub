@@ -16,7 +16,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 # isn't wired up yet. Every call creates a brand-new demo user — there's no
 # real identity behind it. Set ALLOW_GUEST_LOGIN=false (or just delete this
 # endpoint) once real SMS is live; nothing else in the app depends on it.
-GUEST_LOGIN_ENABLED = os.getenv("ALLOW_GUEST_LOGIN", "true").lower() != "false"
+GUEST_LOGIN_ENABLED = os.getenv("ALLOW_GUEST_LOGIN", "false").lower() == "true"  # off by default: guests skip OTP entirely
 
 
 @router.post("/guest", response_model=TokenOut)

@@ -291,7 +291,7 @@ class OtpVerifyIn(OtpRequestIn):
 
 
 class RefreshIn(BaseModel):
-    refresh_token: str
+    refresh_token: str = Field(..., max_length=2000)
 
 
 class UserOut(BaseModel):

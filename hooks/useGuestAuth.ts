@@ -1,35 +1,55 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuthStore } from "@/store/authStore";
+import { useRouter } from "next/navigation";
+import { useAuthStore, useAuthHydrated } from "@/store/authStore";
 import { guestLogin, type UserRole } from "@/lib/api/authApi";
 
 /**
- * TEMPORARY: while real SMS delivery isn't wired up, this signs people in
- * as a fresh guest account automatically — no visible login screen. Once
- * a guest token exists it's persisted (see authStore), so this only fires
- * once per browser. To bring back the real OTP login screen, delete this
- * hook's usage and point routes at /login again — nothing else changes.
+ * Route guard used by the dashboards.
+ *
+ * - Not signed in  -> sent to /login (real OTP sign-in).
+ * - Signed in with the wrong role -> sent to their own dashboard.
+ * - Guest auto-sign-in only happens when NEXT_PUBLIC_GUEST_MODE=true AND the
+ *   backend has ALLOW_GUEST_LOGIN=true (a demo-only setup, off by default).
+ *
+ * The name is kept so existing imports keep working. The server enforces
+ * every permission regardless - this only decides what the browser shows.
  */
+const GUEST_MODE = process.env.NEXT_PUBLIC_GUEST_MODE === "true";
+
 export function useGuestAuth(requiredRole: UserRole) {
+  const router = useRouter();
   const { user, accessToken, setAuth } = useAuthStore();
-  const [ready, setReady] = useState(!!accessToken);
+  const [ready, setReady] = useState(false);
+
+  const hydrated = useAuthHydrated();
 
   useEffect(() => {
+    if (!hydrated) return;
     if (accessToken) {
+      if (user && user.role !== requiredRole) {
+        router.replace(user.role === "provider" ? "/provider/dashboard" : "/dashboard");
+        return;
+      }
       setReady(true);
       return;
     }
+
+    if (!GUEST_MODE) {
+      router.replace("/login");
+      return;
+    }
+
     guestLogin(requiredRole)
       .then((res) => {
         setAuth(res);
         setReady(true);
       })
       .catch(() => {
-        // If guest login is disabled or the backend is unreachable, we
-        // simply stay on a loading state rather than looping forever.
+        // Guest login disabled or backend unreachable: stay on the loading state.
       });
-  }, [accessToken, requiredRole, setAuth]);
+  }, [hydrated, accessToken, user, requiredRole, setAuth, router]);
 
   return { user, accessToken, ready };
 }

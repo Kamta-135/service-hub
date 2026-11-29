@@ -6,9 +6,12 @@ from sqlalchemy.orm import Session
 from app.models import ServiceRequest, StatusEvent, RequestStatus, ALLOWED_TRANSITIONS
 from app.schemas import ServiceRequestCreate
 from app.services.notification_service import notify
+from app.rate_limiter import check_and_record
 
 
 def create_request(db: Session, customer_id: str, data: ServiceRequestCreate) -> ServiceRequest:
+    if not check_and_record(f"create_request:{customer_id}", 20, 3600):
+        raise HTTPException(http_status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests created recently. Please try again later.")
     req = ServiceRequest(
         customer_id=customer_id,
         service_type=data.service_type,

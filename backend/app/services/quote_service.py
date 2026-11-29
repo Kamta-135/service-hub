@@ -6,6 +6,7 @@ from app.models import Quote, QuoteStatus, RequestStatus, StatusEvent
 from app.schemas import QuoteCreate, QuoteUpdate
 from app.services.request_service import _fetch
 from app.services.notification_service import notify
+from app.rate_limiter import check_and_record
 
 
 def _ensure_request_open(req):
@@ -17,6 +18,8 @@ def _ensure_request_open(req):
 
 
 def submit_quote(db: Session, request_id: str, provider_id: str, data: QuoteCreate) -> Quote:
+    if not check_and_record(f"quote:{provider_id}", 60, 3600):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many quotes submitted recently. Please try again later.")
     req = _fetch(db, request_id)
     _ensure_request_open(req)
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useAuthHydrated } from "@/store/authStore";
 import { getRequest, submitReview, fileComplaint, listQuotes, acceptQuote, type ServiceRequestDetail, type RequestStatus, type ComplaintCategory, type Quote } from "@/lib/api/requestsApi";
 import { ApiError } from "@/lib/api/client";
 import { getJobCard, confirmJobCard, raiseWarrantyClaim, type JobCard } from "@/lib/api/jobCardApi";
@@ -354,6 +354,7 @@ export default function RequestTrackingPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { accessToken, user } = useAuthStore();
+  const hydrated = useAuthHydrated();
 
   const [detail, setDetail] = useState<ServiceRequestDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -369,6 +370,7 @@ export default function RequestTrackingPage() {
   }, [accessToken, id]);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!accessToken) {
       router.replace("/login");
       return;
@@ -376,7 +378,7 @@ export default function RequestTrackingPage() {
     load();
     const interval = setInterval(load, 8000); // poll for live-ish updates
     return () => clearInterval(interval);
-  }, [accessToken, router, load]);
+  }, [hydrated, accessToken, router, load]);
 
   if (error) {
     return (

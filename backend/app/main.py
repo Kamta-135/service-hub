@@ -18,6 +18,10 @@ from app.routers import jobcards as jobcards_router
 from app.routers import support as support_router
 from app.seed_catalog import seed_catalog_if_empty
 
+# uvicorn only configures its own loggers. Without this, our INFO logs (including
+# the console-SMS line an admin reads their OTP from) are silently dropped.
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper(), format="%(levelname)s %(name)s: %(message)s")
+
 logger = logging.getLogger("service_hub.errors")
 
 Base.metadata.create_all(bind=engine)
@@ -102,6 +106,10 @@ async def security_headers(request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+    if request.url.path not in ("/docs", "/openapi.json", "/redoc"):
+        response.headers["Cache-Control"] = "no-store"  # API responses carry personal data
     return response
 
 app.include_router(auth_router.router)

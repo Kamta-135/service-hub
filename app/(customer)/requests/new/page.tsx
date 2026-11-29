@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useAuthHydrated } from "@/store/authStore";
 import { createRequest, type Priority } from "@/lib/api/requestsApi";
 import { listCategories, type CatalogCategory, type CatalogService } from "@/lib/api/catalogApi";
 import { ApiError } from "@/lib/api/client";
@@ -17,6 +17,7 @@ function NewRequestForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { user, accessToken } = useAuthStore();
+  const hydrated = useAuthHydrated();
 
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
@@ -42,10 +43,16 @@ function NewRequestForm() {
       .finally(() => setLoadingCatalog(false));
   }, [params]);
 
-  if (!accessToken || !user) {
-    router.replace("/login");
-    return null;
-  }
+  useEffect(() => {
+    if (hydrated && (!accessToken || !user)) router.replace("/login");
+  }, [hydrated, accessToken, user, router]);
+
+  // Prefill the saved location once the session has loaded (only if still empty).
+  useEffect(() => {
+    if (hydrated && user?.location_text) setLocationText((cur) => cur || user.location_text!);
+  }, [hydrated, user]);
+
+  if (!hydrated || !accessToken || !user) return null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

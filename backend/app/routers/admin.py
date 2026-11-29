@@ -23,12 +23,11 @@ from app.services.provider_service import to_provider_profile_out
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-_admin_phones_env = os.getenv("ADMIN_PHONES", "")
-ADMIN_PHONES = {p.strip() for p in _admin_phones_env.split(",") if p.strip()}
+from app.config import ADMIN_PHONES, is_admin_phone  # noqa: E402  (single source of truth)
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
-    if user.phone not in ADMIN_PHONES:
+    if not is_admin_phone(user.phone):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin access only.")
     return user
 
